@@ -1,0 +1,48 @@
+Fältplan – varför vi gjorde som vi gjorde
+
+Fältplan är en schemaläggningsapp för sol- och installationsfirmor. Den driftas av en leverantör åt många kundfirmor.
+
+SPRÅK OCH RAMVERK
+TypeScript med React och Vite. Det är en enda kodbas, och den fungerar på telefon, surfplatta och dator.
+
+PLANERINGEN
+Planeringsmotorn är egen och körs i appen. Den ger bara jobb till tekniker med rätt behörighet, så att bara elektriker får eljobb. Bland dem väljer den den kortaste körningen. Motorn körs i en egen tråd, så appen hänger inte medan den räknar.
+
+RESTIDER
+OpenStreetMap används för själva planeringen. Det är gratis och klarar de tusentals sträckor som en planering behöver.
+Google används bara för dagens färdiga rutter, med trafiken vid avgångstiden. Skälet är kostnaden: Google för allt hade blivit cirka 36 000 sträckor, och Google ger 5 000 gratis i månaden. Därför finns ett tak på 300 sträckor per firma och dag och 4 000 per månad totalt.
+Appen frågar en serverfunktion i Supabase, och den frågar Google. Nyckeln når aldrig webbläsaren.
+
+SUPABASE
+Databas, inloggning, serverfunktioner och schemalagda jobb finns på ett ställe. Varje firma ser bara sin egen data, eftersom databasen spärrar rad för rad (RLS). Det är provat med 106 kontroller. Konton skapas bara genom inbjudan.
+
+GOOGLE KALENDER
+Firmorna använder det redan, så teknikerna slipper byta. Varje tekniker får en egen kalender som följer planen. Appen har den snävaste behörigheten Google erbjuder och ser bara kalendrar som den själv har skapat. Ändringar skickas i omgångar, eftersom Googles gräns per minut slog i när 176 jobb lades in på en gång.
+
+RESEND
+Resend skickar morgonrapporten kl 05:30. Den visar leverantören vilka firmor som har problem. Supabase kan inte skicka egna mejl. Resend skickar från en verifierad domän, så mejlen inte hamnar i skräpposten. Nyckeln kan bara skicka, och bara från den domänen.
+
+CLOUDFLARE PAGES
+Gratis och snabbt. Appen fungerar utan nät, så teknikern ser sin dag även där täckningen saknas.
+
+SÄKERHETSKOPIOR
+En kopia tas varje natt och sparas i 30 dagar. En återställning går att ångra.
+
+NYCKLAR
+I webbläsaren finns bara Supabases publika nyckel. Den får synas, eftersom skyddet sitter i databasens regler.
+Hemligheterna ligger i Supabase, och bara serverfunktionerna ser dem:
+- Googles restidsnyckel, som bara fungerar för Routes API
+- Googles inloggning för kalendern
+- Resend-nyckeln
+- vilka adresser som får anropa funktionerna
+Firmans Google-inloggning sparas krypterad i databasen.
+Principen: ingen nyckel som kostar pengar eller ger åtkomst når webbläsaren, och varje nyckel kan bara göra en sak.
+
+NÄSTA STEG
+- Låta Google granska appen, så att varningen vid kopplingen försvinner.
+- Skicka inloggningsmejlen genom egen e-post.
+- Prova appen utan nät med två telefoner samtidigt.
+
+KOM IGÅNG
+npm install, sedan npm run dev. Utan Supabase sparas allt i webbläsaren, och appen fylls med exempeldata.
+Mer finns i README.md, docs/TEKNISK-DOKUMENTATION.md och docs/DESIGNBESLUT.md.

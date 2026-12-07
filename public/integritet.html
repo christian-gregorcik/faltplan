@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Integritet – Fältplan</title>
+<link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+<main>
+<h1>Integritet</h1>
+<p class="muted">Fältplan är ett arbetsprov och en demo av schemaläggning för installationsfirmor. Senast ändrad 7 december 2026.</p>
+
+<h2>Vad som sparas</h2>
+<p>Det som firman själv lägger in: tekniker, jobbtyper, jobb med kundens namn, adress och telefon, och planen. Dessutom e-postadressen till den som har ett konto, och en logg över fel i appen utan kunduppgifter.</p>
+
+<h2>Var det sparas</h2>
+<p>I Supabase, i EU (Irland). En kopia av firmans data tas varje natt och sparas i 30 dagar, så att den går att återställa om något går fel. På telefonen eller datorn sparas en kopia så att appen fungerar utan nät. Den tas bort när man loggar ut.</p>
+
+<h2>Google Kalender</h2>
+<p>Kopplar firmans administratör ett Google-konto skapar appen en kalender per tekniker i det kontot och skriver de planerade besöken där: kundens namn, adress, telefon och vad som ska göras. Appen får bara röra kalendrar som den själv har skapat. Den läser inte något annat i kontot.</p>
+<p>Kontots nyckel sparas krypterad på servern och visas aldrig för någon. Kopplingen tas bort under Inställningar → Google Kalender, eller i Google-kontot under Säkerhet → Appar från tredje part. Kalendrarna finns då kvar i Google-kontot och kan tas bort där.</p>
+<p>Användningen av information från Googles API:er följer <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, inklusive kraven på begränsad användning.</p>
+
+<h2>Restider</h2>
+<p>Adresser omvandlas till kartpunkter med OpenStreetMap. Restider räknas med OpenStreetMap och, för dagens rutter, med Google Maps. Bara kartpunkterna skickas, aldrig kundens namn.</p>
+
+<h2>Frågor</h2>
+<p>Leverantören, <a href="mailto:kontakt@leverantor.se">kontakt@leverantor.se</a>.</p>
+<p><a href="/">Till appen</a></p>
+</main>
+</body>
+</html>

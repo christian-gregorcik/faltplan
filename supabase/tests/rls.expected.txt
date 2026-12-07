@@ -1,0 +1,106 @@
+Alla fjorton migrationerna kördes utan fel
+Plattformen ser firmornas namn: 3 (ska vara 3)
+Plattformen ser jobb före ärende  A: 0  B: 0  C (alltid): 1
+Plattformen ger sig själv tillgång: NEKAS: new row violates row-level security policy for table "support_grants"
+Teknikern skickar ärende: ok
+Samma ärende igen från kön: NEKAS: duplicate key value violates unique constraint "support_tickets_pkey"
+B skickar ärende (har valt av): ok
+A skickar ärende till fel firma: NEKAS: new row violates row-level security policy for table "support_tickets"
+Tillgångar  A: 1  B: 0
+Plattformen ser jobb efter ärende  A: 1  B: 0
+Plattformen ser alla ärenden: 2  A ser: 1  B ser: 1
+Plattformen flyttar jobb hos A: ok
+Plattformen flyttar jobb hos B: 0 rader (ska vara 0)
+Plattformen ändrar A:s val av tillgång: NEKAS: Bara firman själv kan ändra supportens tillgång
+Plattformen ändrar A:s inställningar annars: ok
+A ändrar sitt eget val: ok
+Revisionsloggen hos A: 2 rader. B ser: 0
+A raderar revisionsloggen: 0 rader (ska vara 0)
+Plattformen loggar åtgärd hos A: ok
+Plattformen loggar åtgärd hos B: NEKAS: new row violates row-level security policy for table "support_actions"
+A läser loggen: 1  teknikern läser: 0
+A ångrar: ok
+Meddelande till A: ok
+A skickar meddelande: NEKAS: new row violates row-level security policy for table "support_notices"
+Meddelanden  A: 1  teknikern: 1  B: 0
+Teknikern kvitterar: ok
+A stänger av tillgången: ok
+Plattformen ser A:s jobb efter avstängning: 0
+Ärendet besvaras av plattformen: ok  av A: 0 rader
+Supportnummer sätts av plattformen: ok  av A: 0 rader  läses av teknikern: 1
+32 ärenden på en timme, stoppade: 3
+Tillgång längre än en vecka: NEKAS: new row for relation "support_grants" violates check constraint "support_grants_check"
+Teknikern startar jobbet: ok
+Teknikern avbokar jobbet: NEKAS: En tekniker kan starta och avsluta jobb, inte ändra status till avbokad
+Teknikern tömmer loggen: NEKAS: Loggen går bara att lägga till i
+Teknikern lägger till i loggen: ok
+Teknikern avslutar: ok
+Teknikern öppnar igen: ok
+Sluttid efter omöppning: null (ska vara null)
+Teknikern skickar 3 MB: NEKAS: Ändringen är för stor
+Teknikern ändrar ett jobb hon inte har: NEKAS: Jobbet är inte ditt
+Anonym skapar firma: NEKAS: permission denied for function create_organization
+Anonym kör teknikerfunktionen: NEKAS: permission denied for function tech_update_job
+Anonym läser jobb: nekad (ska vara nekad)
+Inloggad kör rensningen: NEKAS: permission denied for function prune_support
+Inloggad räknar upp restidstaket: NEKAS: permission denied for function add_route_usage
+Restidstaket, 60 + 30 + 20 av 100: true true false  använt: 90
+Firman ser sin förbrukning: 1  B ser: 0
+Rensningen körs: ok
+Plattformsadmin med bara lösenord är admin: false
+… ser firmor: 0 (ska vara 0)
+… ser felloggen: 0 (ska vara 0)
+… ser sin rad i platform_admins: 1
+Med två steg är hen admin: true
+Rätt nyckel godtas: true  fel nyckel: false  tom: false
+Inloggad provar nyckeln: NEKAS: permission denied for function check_cron_secret
+Servern får köra sina funktioner: true true true
+Nycklar i valvet efter två körningar: 1
+Admin ser firmans medlemmar: a@solkraft.se admin -, t@solkraft.se tekniker t1
+Teknikern ser medlemslistan: NEKAS: Bara firmans administratör
+Admin i B ser A:s medlemmar: NEKAS: Bara firmans administratör
+Anonym ser medlemslistan: NEKAS: permission denied for function org_members
+Inloggad slår upp konto på e-post: NEKAS: permission denied for function user_id_by_email
+Servicenyckeln slår upp konto: true
+Admin tar bort sig själv som enda admin: NEKAS: Firman måste ha minst en administratör
+Admin gör sig själv till tekniker: NEKAS: Firman måste ha minst en administratör
+Admin kopplar teknikern till okänd tekniker: NEKAS: Teknikern finns inte i firman
+Admin gör teknikern till admin: ok
+Nu kan förste admin gå: ok
+Teknikern (nu admin) lägger till sig i firma B: NEKAS: new row violates row-level security policy for table "memberships"
+Firman tas bort med sina medlemmar: ok
+Nyckeln sparas krypterad: true  servern läser den: true
+Admin ser vilket konto som är kopplat: firma@gmail.com
+Admin läser nyckeln: NEKAS: permission denied for table google_links
+Admin anropar nyckelfunktionen: NEKAS: permission denied for function google_link_token
+Admin i B ser A:s koppling: 0
+Admin sparar en egen nyckel: NEKAS: permission denied for table google_links
+Ändrat jobb skickas till kalendern: 1 anrop jobs j2 (checklistan skickar inget)
+Flera jobb i en sparning blir ett anrop: 1 2 jobb
+Tolv nya jobb på en gång: 0 anrop, firman märks: true
+Varje minut synkas märkta firmor: 1
+Låset: första får ett id, andra får inget: true true  upptagen firma tas inte av minuten: 0
+Fel id släpper inte låset: true
+Märkt under synken: märkningen står kvar efteråt: true
+Klar utan ny märkning: firman är ren: true
+Fel: låset släpps, firman väntar en minut och räknar försöken: true  minuten hoppar över den så länge: 0
+Fel som inte går över: väntar till natten: true
+Natten märker firman och nollställer försöken: true
+Firma utan Google skickar inget: 0
+Servern får köra Google-funktionerna: true true true true true
+Restider inom taket: true true  över taket: false
+Inloggad räknar upp taket: NEKAS: permission denied for function add_route_usage_month
+Natten tar en kopia per firma: 2
+Admin ser firmans kopior: natt 2 jobb
+Admin läser kopians innehåll direkt: NEKAS: permission denied for table org_snapshots
+Admin i B ser A:s kopior: 0
+Teknikern återställer: NEKAS: Bara administratören
+Admin i B återställer A:s kopia: NEKAS: Bara administratören
+Admin återställer: ok  jobb efteråt: J-1001,J-1002  anteckning: ring först
+Kalendern rättas en gång, inte per jobb: 0 anrop, firman märks: true  kalendern behålls: kal-t1
+Skillnaden mot läget före: J-1002 ändrat, J-1009 saknas nu
+Lägger tillbaka det nya jobbet: ok J-1001,J-1002,J-1009
+Teknikern läser skillnaden: NEKAS: Bara administratören
+Kopia nu: ok  en till direkt: NEKAS: Vänta en minut mellan kopiorna
+Admin i B tar kopia av A: NEKAS: Bara administratören
+Schemalagt: kalender-ko,kalender-natt,morgonrapport,rensa-loggar,sakerhetskopia

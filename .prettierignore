@@ -1,0 +1,6 @@
+dist
+dist-single
+node_modules
+src/core/roaddata.ts
+package-lock.json
+supabase/functions/morning-report/report.bundle.js
