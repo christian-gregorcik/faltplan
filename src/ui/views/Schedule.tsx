@@ -1,12 +1,13 @@
-import { useMemo } from 'react';
-import { fmtDuration, fmtTime, holidayName } from '../../core/dates';
+import { useMemo, useState } from 'react';
+import { fmtDate, fmtDuration, fmtTime, holidayName, todayISO } from '../../core/dates';
 import { mapsDirUrl } from '../../core/geo';
 import { availableOn, buildRoutes, startOf, type TimedRoute } from '../../core/scheduler';
 import type { AppState, ISODate, Job } from '../../core/types';
 import { PrioChip, StatusChip } from '../components/Chips';
 import { DayStrip } from '../components/DayStrip';
 import { dayEnd, jobsOn, jobTitle, placeOf } from '../lib/jobInfo';
-import type { Store } from '../store';
+import { ACTIONS } from '../../core/support';
+import { nowMinutes, type Store } from '../store';
 
 export function Unplanned({ state, onOpen }: { state: AppState; onOpen: (id: string) => void }) {
   const list = state.jobs.filter((j) => j.status === 'ny' && !j.assignment);
@@ -169,6 +170,33 @@ export function Schedule({
   const hasStops = (id: string) => routes.some((r) => r.techId === id && r.stops.length > 0);
   const busy = active.filter((t) => hasStops(t.id));
   const idle = active.filter((t) => !hasStops(t.id));
+  const today = todayISO();
+  const [ask, setAsk] = useState<string | null>(null);
+  const [moved, setMoved] = useState<{ name: string; lines: string[] } | null>(null);
+
+  /** Teknikern är sjuk eller vabbar. Dagens jobb flyttas, även de som kunden redan fått en tid för. */
+  const markAbsent = (techId: string) => {
+    const before = store.state;
+    const name = before.techs.find((t) => t.id === techId)?.name ?? '';
+    const hit = before.jobs.filter(
+      (j) =>
+        j.status === 'planerad' &&
+        j.assignment?.visits.some((v) => v.date === date && v.techIds.includes(techId)),
+    );
+    const next = ACTIONS.absence.run(before, { techId, date }, { today, nowMin: nowMinutes(), now: new Date() });
+    const names = new Map(next.techs.map((t) => [t.id, t.name]));
+    const lines = hit.map((old) => {
+      const j = next.jobs.find((x) => x.id === old.id);
+      const v = j?.assignment?.visits[0];
+      const to = v
+        ? `${v.techIds.map((id) => names.get(id)).join(' och ')} ${fmtDate(v.date, today).toLowerCase()} kl ${fmtTime(v.start)}`
+        : 'fick ingen ny tid, se Inte planerade';
+      return `${old.customer.name}${old.customer.phone ? ` (${old.customer.phone})` : ''}: ${to}`;
+    });
+    store.update(() => next);
+    setAsk(null);
+    setMoved({ name, lines });
+  };
 
   return (
     <div className="stack">
@@ -186,6 +214,25 @@ export function Schedule({
       <DayStrip value={date} onChange={setDate} days={14} counts={counts} />
       <Unplanned state={state} onOpen={onOpen} />
       {hol && <div className="panel">{hol}. Ingen planering.</div>}
+      {moved && (
+        <div className="card border-warn stack tight">
+          <div className="row">
+            <strong className="grow">
+              {moved.name} är borta {fmtDate(date, today).toLowerCase()}.{' '}
+              {moved.lines.length ? 'Ring kunderna om den nya tiden:' : 'Inga jobb behövde flyttas.'}
+            </strong>
+            <button className="btn small ghost" aria-label="Stäng" onClick={() => setMoved(null)}>
+              ✕
+            </button>
+          </div>
+          {moved.lines.map((l) => (
+            <span key={l} className="small">
+              {l}
+            </span>
+          ))}
+          <span className="small muted">Frånvaron går att ta bort under Inställningar, Tekniker.</span>
+        </div>
+      )}
       <div className="cols">
         {busy.map((t) => {
           const r = routes.find((x) => x.techId === t.id)!;
@@ -206,7 +253,28 @@ export function Schedule({
                 >
                   Karta ↗
                 </a>
+                {date >= today && (
+                  <button className="btn small ghost" onClick={() => setAsk(ask === t.id ? null : t.id)}>
+                    Sjuk / VAB
+                  </button>
+                )}
               </div>
+              {ask === t.id && (
+                <div className="panel small stack tight">
+                  <span>
+                    Markera {t.name} som borta {fmtDate(date, today).toLowerCase()}? Jobben flyttas till andra
+                    tekniker med rätt behörighet, eller till en senare dag. Även tider som kunden redan har fått.
+                  </span>
+                  <div className="row">
+                    <button className="btn small primary" onClick={() => markAbsent(t.id)}>
+                      Ja, flytta jobben
+                    </button>
+                    <button className="btn small" onClick={() => setAsk(null)}>
+                      Avbryt
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="small muted">
                 {r.stops.length} jobb · {fmtDuration(r.work)} arbete · {fmtDuration(r.travel)} körning
               </div>

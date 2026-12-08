@@ -452,6 +452,11 @@ export function mapsDirUrl(stops: string[]): string {
   return `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${origin}&destination=${dest}${way ? `&waypoints=${way}` : ''}`;
 }
 
+/** Vägbeskrivning dit från där teknikern står. I mobilen startar Google Maps navigeringen direkt. */
+export function mapsNavUrl(text: string): string {
+  return `https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination=${encodeURIComponent(text)}`;
+}
+
 export function mapsSearchUrl(text: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(text)}`;
 }

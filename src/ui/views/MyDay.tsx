@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { fmtDate, fmtDuration, fmtTime, todayISO } from '../../core/dates';
 import { taskMinutes } from '../../core/estimate';
-import { mapsDirUrl, mapsSearchUrl } from '../../core/geo';
+import { mapsDirUrl, mapsNavUrl } from '../../core/geo';
 import { toICS } from '../../core/ics';
 import { uid } from '../../core/jobs';
 import { buildRoutes, startOf, type TimedStop } from '../../core/scheduler';
@@ -258,7 +258,7 @@ function StopPanel({
       {open && (
         <div className="stack" style={{ padding: '0 14px 14px' }}>
           <div className="bigactions">
-            <a className="btn" href={mapsSearchUrl(job.address.text)} target="_blank" rel="noreferrer">
+            <a className="btn" href={mapsNavUrl(job.address.text)} target="_blank" rel="noreferrer">
               <span className="ic">🧭</span>Navigera
             </a>
             <a

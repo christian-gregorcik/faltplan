@@ -52,7 +52,8 @@ export interface Store {
   planning: boolean;
   saving: boolean;
   error: string | null;
-  update: (fn: (s: AppState) => AppState, opts?: { replan?: boolean }) => void;
+  /** `quiet`: planera om utan notisen om hela planen, när vyn själv visar vad som hände. */
+  update: (fn: (s: AppState) => AppState, opts?: { replan?: boolean; quiet?: boolean }) => void;
   replan: () => void;
   patchJob: (
     id: ID,
@@ -273,7 +274,7 @@ export function useStore(): { store: Store | null; loadError: string | null } {
     (fn, opts) => {
       telemetry.touch();
       const next = fn(stateRef.current!);
-      if (opts?.replan) plan(next, true);
+      if (opts?.replan) plan(next, !opts.quiet);
       else commit(next);
     },
     [commit, plan],

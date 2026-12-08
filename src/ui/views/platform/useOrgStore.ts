@@ -41,7 +41,7 @@ export function useOrgStore(platform: Platform, orgId: ID): Store | null {
             const r = await planClient.plan(next, planOptions());
             next = r.state;
             setLastPlan(r.result);
-            setPlanSeq((n) => n + 1);
+            if (!opts.quiet) setPlanSeq((n) => n + 1);
           }
           setSaving(true);
           const result = await platformRef.current.edit(orgId, next, current);

@@ -106,6 +106,8 @@ export function NewJob({ store, pro, onOpen }: { store: Store; pro: boolean; onO
         : state.partners;
     store.update((s) => ({ ...s, jobs: [...s.jobs, job], seq, partners }), {
       replan: state.settings.autoPlan,
+      // Rutan "är sparat" visar var jobbet hamnade. Notisen om hela planen skulle bara förvirra här.
+      quiet: true,
     });
     setSaved(job);
     if (job.address.precision !== 'exakt' && !lookup.online) refineAddress(store, job.id, job.address.text);
