@@ -27,6 +27,9 @@ const SECURITY = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
 };
 
+const DEMO_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -53,6 +56,9 @@ export default {
     if (res.ok && TYPES[ext]) out.headers.set('content-type', TYPES[ext]);
     else if (!out.headers.get('content-type')) out.headers.set('content-type', 'application/octet-stream');
     for (const [k, v] of Object.entries(SECURITY)) out.headers.set(k, v);
+    // Demon under /demo är en enda HTML-fil med skript, stil och typsnitt inbakade. Den har ingen
+    // inloggning och pratar inte med Supabase, så den får en egen, snävare policy.
+    if (path === '/demo' || path.startsWith('/demo/')) out.headers.set('Content-Security-Policy', DEMO_CSP);
     if (html || path === '/sw.js') out.headers.set('Cache-Control', 'no-cache');
     else if (path.startsWith('/assets/'))
       out.headers.set('Cache-Control', 'public, max-age=31536000, immutable');

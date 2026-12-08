@@ -1,3 +1,5 @@
+// Först: demon får egna nycklar i webbläsarens lagring.
+import './data/demoStorage';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import { AuthGate } from './ui/auth/AuthGate';
